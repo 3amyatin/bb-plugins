@@ -7,8 +7,8 @@ shared bb server and easy to install with a coding agent.
 
 | Plugin | What it does | Needs |
 | --- | --- | --- |
-| [`elevenlabs-scribe`](plugins/elevenlabs-scribe) | Voice input through ElevenLabs Scribe, strong on Russian, German and mixed-language speech. | bb 0.51.0, ElevenLabs key |
-| [`elevenlabs-read-aloud`](plugins/elevenlabs-read-aloud) | **Read aloud** on assistant messages and selected text, with ElevenLabs text to speech. | bb 0.51.0, ElevenLabs key |
+| [`elevenlabs-asr`](plugins/elevenlabs-asr) | Voice input through ElevenLabs Scribe speech to text, strong on Russian, German and mixed-language speech. | bb 0.51.0, ElevenLabs key |
+| [`elevenlabs-tts`](plugins/elevenlabs-tts) | **Read aloud** on assistant messages and selected text, with ElevenLabs text to speech. | bb 0.51.0, ElevenLabs key |
 
 Each plugin's folder has a README (what it does, settings, security) and an
 INSTALL.md (its setup steps). Plugins are versioned and released one by one.
@@ -18,7 +18,7 @@ INSTALL.md (its setup steps). Plugins are versioned and released one by one.
 **With an agent** (Claude Code, Codex, or another agent that can run the
 `bb` CLI), ask it, for example:
 
-> Install the elevenlabs-scribe plugin for bb from
+> Install the elevenlabs-asr plugin for bb from
 > https://github.com/3amyatin/bb-plugins, following its INSTALL.md.
 
 [INSTALL.md](INSTALL.md) has the steps shared by every plugin and points the

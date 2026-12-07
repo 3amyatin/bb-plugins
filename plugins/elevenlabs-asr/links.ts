@@ -4,25 +4,26 @@
 
 export const LINKS = {
   apiKeys: "https://elevenlabs.io/app/developers/api-keys",
-  myVoices: "https://elevenlabs.io/app/voice-lab",
-  voiceLibrary: "https://elevenlabs.io/app/voice-library",
   usage: "https://elevenlabs.io/app/developers/analytics/usage",
   subscription: "https://elevenlabs.io/app/subscription",
   models: "https://elevenlabs.io/docs/overview/models",
-  textToSpeech: "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
+  speechToText: "https://elevenlabs.io/docs/overview/capabilities/speech-to-text",
+  languages:
+    "https://elevenlabs.io/docs/overview/capabilities/speech-to-text#supported-languages",
+  keyterms: "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
   dataResidency: "https://elevenlabs.io/docs/overview/administration/data-residency",
-  source: "https://github.com/3amyatin/bb-plugins/tree/main/plugins/elevenlabs-read-aloud",
+  source: "https://github.com/3amyatin/bb-plugins/tree/main/plugins/elevenlabs-asr",
 } as const;
 
 /** The links section: label and address, in order. */
 export const LINK_LIST: ReadonlyArray<readonly [string, string]> = [
   ["API keys", LINKS.apiKeys],
-  ["My voices (copy a voice ID)", LINKS.myVoices],
-  ["Voice library", LINKS.voiceLibrary],
   ["Usage", LINKS.usage],
   ["Plan and credits", LINKS.subscription],
   ["Models", LINKS.models],
-  ["Text to speech guide", LINKS.textToSpeech],
+  ["Speech to text guide", LINKS.speechToText],
+  ["Supported languages", LINKS.languages],
+  ["Key terms (API reference)", LINKS.keyterms],
   ["Data residency", LINKS.dataResidency],
   ["Plugin source", LINKS.source],
 ];

@@ -1,23 +1,23 @@
-# Installing ElevenLabs Scribe (steps for coding agents)
+# Installing ElevenLabs ASR (steps for coding agents)
 
 Follow the repository's [INSTALL.md](../../INSTALL.md) first: its rules and
 steps 1, 2 and 5 apply to every plugin. This file holds the steps only this
 plugin needs.
 
-- Id: `elevenlabs-scribe`
+- Id: `elevenlabs-asr`
 - Install:
   ```sh
-  bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-scribe --tag-prefix elevenlabs-scribe/ --yes
+  bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-asr --tag-prefix elevenlabs-asr/ --yes
   ```
 
-## 3. Turn on Scribe for voice input
+## 3. Turn on ElevenLabs ASR for voice input
 
 ```sh
-bb settings ai-services set voice scribe --plugin elevenlabs-scribe
+bb settings ai-services set voice scribe --plugin elevenlabs-asr
 bb settings ai-services show --json
 ```
 
-Check: the `voice` selection names plugin `elevenlabs-scribe`, service
+Check: the `voice` selection names plugin `elevenlabs-asr`, service
 `scribe`. Tell the user if this replaces another voice service.
 
 Ask the user whether another voice service should take over when the
@@ -32,9 +32,9 @@ Never ask for, read or store the key. Tell the user, in your own words:
 
 1. Create an API key at <https://elevenlabs.io/app/developers/api-keys> and
    allow only **Speech to Text** (add **Text to Speech** if they also use
-   ElevenLabs Read Aloud: one key can serve both). A credit limit on the key
+   ElevenLabs TTS: one key can serve both). A credit limit on the key
    is a good idea.
-2. In bb, open Settings → Installed plugins → **ElevenLabs Scribe** and paste
+2. In bb, open Settings → Installed plugins → **ElevenLabs ASR** and paste
    the key into **API key**.
 
 Wait until they say it is done.
@@ -42,7 +42,7 @@ Wait until they say it is done.
 ## Check
 
 The user taps the microphone in the composer, speaks, and gets text. A 401 in
-`bb plugin logs elevenlabs-scribe` means the key lacks Speech to Text.
+`bb plugin logs elevenlabs-asr` means the key lacks Speech to Text.
 
 ## Optional settings
 

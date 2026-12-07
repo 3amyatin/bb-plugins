@@ -1,4 +1,4 @@
-// Run: node --test plugins/elevenlabs-scribe/server.test.ts (Node 22.18+).
+// Run: node --test plugins/elevenlabs-asr/server.test.ts (Node 22.18+).
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import plugin, {

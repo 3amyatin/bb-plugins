@@ -1,20 +1,20 @@
-# ElevenLabs Scribe
+# ElevenLabs ASR
 
-Voice input for bb through [ElevenLabs Scribe](https://elevenlabs.io/docs/overview/capabilities/speech-to-text).
+Voice input for bb through [ElevenLabs Scribe speech to text](https://elevenlabs.io/docs/overview/capabilities/speech-to-text).
 The plugin registers an AI service for bb's `voice` task: the composer
 microphone (browser and iOS app) sends its recording to the bb server, and
 the plugin has ElevenLabs turn it into text. Scribe is strong on Russian,
 German and speech that mixes languages, and detects the language of every
 recording.
 
-- Id: `elevenlabs-scribe` · tag prefix `elevenlabs-scribe/`
+- Id: `elevenlabs-asr` · tag prefix `elevenlabs-asr/`
 - Needs: bb 0.51.0+, an ElevenLabs API key with **Speech to Text** access
 - Costs: ElevenLabs bills per minute of audio; key terms add 20%
 
 ## Install
 
 ```sh
-bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-scribe --tag-prefix elevenlabs-scribe/
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-asr --tag-prefix elevenlabs-asr/
 ```
 
 ## Setup
@@ -48,7 +48,7 @@ plugin answers with the reason.
 | `noVerbatim` | on | Leave out filler words, false starts and noises. |
 | `endpoint` | default | Default, EU data residency (plans that include it), or US API address. |
 
-Change with `bb plugin config elevenlabs-scribe set <key> <value>` or in the
+Change with `bb plugin config elevenlabs-asr set <key> <value>` or in the
 settings page.
 
 ## Security

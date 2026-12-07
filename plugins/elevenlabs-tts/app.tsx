@@ -13,7 +13,7 @@ import { definePluginApp, UrlLink } from "@get-bb/plugin-sdk/app";
 import { LINK_LIST } from "./links.ts";
 import { speakableText, splitIntoChunks } from "./text.ts";
 
-const PLUGIN_ID = "elevenlabs-read-aloud";
+const PLUGIN_ID = "elevenlabs-tts";
 const SPEAK_URL = `/api/v1/plugins/${PLUGIN_ID}/http/speak`;
 
 interface PlayerState {

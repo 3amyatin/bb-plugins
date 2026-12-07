@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "name": "3amyatin-bb-plugins",
   "plugins": [
-    { "name": "elevenlabs-scribe", "source": "./plugins/elevenlabs-scribe" },
-    { "name": "elevenlabs-read-aloud", "source": "./plugins/elevenlabs-read-aloud" }
+    { "name": "elevenlabs-asr", "source": "./plugins/elevenlabs-asr" },
+    { "name": "elevenlabs-tts", "source": "./plugins/elevenlabs-tts" }
   ]
 }
