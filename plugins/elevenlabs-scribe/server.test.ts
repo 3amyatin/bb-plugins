@@ -4,6 +4,11 @@ import { afterEach, describe, it } from "node:test";
 import plugin, {
   API_KEY_ENV,
   MAX_AUDIO_BYTES,
+  OUTAGE_PAUSE_MS,
+  Pause,
+  QUOTA_PAUSE_MS,
+  ScribeError,
+  failureKind,
   parseKeyterms,
   transcribeWithScribe,
   type ScribeOptions,
@@ -232,5 +237,70 @@ describe("transcribeWithScribe safety", () => {
       (error: Error) => error.message.length < 400,
     );
     assert.equal(redirect, "error");
+  });
+});
+
+describe("pausing after quota or outage", () => {
+  it("classifies ElevenLabs replies", async () => {
+    const kind = async (status: number, body: unknown) => {
+      try {
+        await transcribeWithScribe(audio(), OPTIONS, new AbortController().signal, fakeFetch(status, body));
+      } catch (error) {
+        return failureKind(error, false);
+      }
+      return "none";
+    };
+    assert.equal(await kind(401, { detail: { status: "quota_exceeded", message: "This request exceeds your quota" } }), "quota");
+    assert.equal(await kind(402, { detail: "payment required" }), "quota");
+    assert.equal(await kind(401, { detail: { status: "invalid_api_key" } }), "other");
+    assert.equal(await kind(503, { detail: "down" }), "outage");
+    assert.equal(await kind(429, { detail: "too many requests" }), "outage");
+    assert.equal(await kind(400, { detail: "bad audio" }), "other");
+  });
+
+  it("counts network errors as outages, but not a cancel by the caller", () => {
+    assert.equal(failureKind(new TypeError("fetch failed"), false), "outage");
+    assert.equal(failureKind(new Error("aborted"), true), "other");
+    assert.equal(failureKind(new ScribeError("x", "quota"), true), "quota");
+  });
+
+  it("pauses for the right time and ends", () => {
+    let now = 1_000;
+    const pause = new Pause(() => now);
+    pause.record("other", "bad audio");
+    assert.equal(pause.active(), null);
+    pause.record("outage", "down");
+    assert.equal(pause.active(), "down");
+    now += OUTAGE_PAUSE_MS;
+    assert.equal(pause.active(), null);
+    pause.record("quota", "no credits");
+    now += QUOTA_PAUSE_MS - 1;
+    assert.equal(pause.active(), "no credits");
+    pause.clear();
+    assert.equal(pause.active(), null);
+  });
+
+  it("reports the service not ready after the credits ran out", async () => {
+    process.env[API_KEY_ENV] = "from-env";
+    let service: any = null;
+    await plugin({
+      settings: { define: () => ({ get: async () => ({ language: "", keyterms: "", noVerbatim: true }) }) },
+      experimental_aiServices: { register(d: unknown) { service = d; return { dispose() {} }; } },
+    } as any);
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = fakeFetch(401, { detail: { status: "quota_exceeded", message: "quota" } });
+    try {
+      await assert.rejects(
+        service.transcribe(audio(), { signal: new AbortController().signal, hint: null }),
+        /credits/,
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    const status = await service.status();
+    assert.equal(status.ready, false);
+    assert.match(status.message, /Paused until/);
+    assert.ok(!status.message.includes("from-env"));
+    delete process.env[API_KEY_ENV];
   });
 });
