@@ -20,6 +20,13 @@ jobs:
         with:
           node-version: "24"
       - name: Check the collection manifest
-        run: node -e 'const m=require("./.bb/plugins.json"); for (const p of m.plugins) { const pkg=require(p.source+"/package.json"); if (!pkg.bb) throw new Error(p.name+": no bb manifest"); }'
+        run: |
+          node -e '
+            const m = require("./.bb/plugins.json");
+            for (const p of m.plugins) {
+              const pkg = require(p.source + "/package.json");
+              if (!pkg.bb) throw new Error(`${p.name} has no bb manifest`);
+            }
+          '
       - name: Tests
         run: node --test plugins/*/*.test.ts

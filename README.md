@@ -12,7 +12,17 @@ Both work in the browser and in the bb iOS app. They need bb 0.51.0 or later
 
 ## Install
 
-Install from a release tag, so that an update is a deliberate choice:
+**With an agent** (Claude Code, Codex, or another coding agent that can run
+the `bb` CLI), ask it:
+
+> Install the ElevenLabs plugins for bb from
+> https://github.com/3amyatin/bb-plugins, following its INSTALL.md.
+
+[INSTALL.md](INSTALL.md) walks the agent through installing, switching voice
+input to Scribe, and checking the result. The agent never sees your API key:
+you paste it into bb's settings yourself.
+
+**By hand:** install from a release tag, so that an update is a deliberate choice:
 
 ```sh
 bb plugin install git:github.com/3amyatin/bb-plugins@v0.1.0 --plugin elevenlabs-scribe
