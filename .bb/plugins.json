@@ -1,0 +1,9 @@
+{
+  "$schema": "https://getbb.app/schemas/plugins.schema.json",
+  "schemaVersion": 1,
+  "name": "3amyatin-bb-plugins",
+  "plugins": [
+    { "name": "elevenlabs-scribe", "source": "./plugins/elevenlabs-scribe" },
+    { "name": "elevenlabs-read-aloud", "source": "./plugins/elevenlabs-read-aloud" }
+  ]
+}

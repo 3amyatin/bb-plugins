@@ -1,0 +1,29 @@
+{
+  "name": "bb-plugin-elevenlabs-scribe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice input for bb through ElevenLabs Scribe.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3amyatin/bb-plugins.git",
+    "directory": "plugins/elevenlabs-scribe"
+  },
+  "engines": {
+    "bb": ">=0.51.0",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "ElevenLabs Scribe",
+    "description": "Transcribes the composer microphone with ElevenLabs Scribe: strong on Russian, German and mixed speech.",
+    "branding": {
+      "icon": "Mic"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "keywords": [
+    "bb-plugin"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "bb-plugin-elevenlabs-read-aloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads bb messages aloud through ElevenLabs text to speech.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3amyatin/bb-plugins.git",
+    "directory": "plugins/elevenlabs-read-aloud"
+  },
+  "engines": {
+    "bb": ">=0.51.0",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "ElevenLabs Read Aloud",
+    "description": "Adds Read aloud to assistant messages and selected text: ElevenLabs speech in Russian, German and English.",
+    "branding": {
+      "icon": "Play"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "keywords": [
+    "bb-plugin"
+  ]
+}
