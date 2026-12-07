@@ -199,8 +199,9 @@ export async function transcribeWithScribe(
   fetchImpl: typeof fetch = fetch,
 ): Promise<string> {
   if (audio.size > MAX_AUDIO_BYTES) {
-    throw new Error(
+    throw new ScribeError(
       `The recording is too large (${Math.ceil(audio.size / 1024 / 1024)} MB, at most ${MAX_AUDIO_BYTES / 1024 / 1024} MB)`,
+      "other",
     );
   }
   const form = new FormData();
@@ -225,7 +226,7 @@ export async function transcribeWithScribe(
   }
   const body = (await response.json()) as { text?: unknown };
   if (typeof body.text !== "string") {
-    throw new Error("ElevenLabs answered without a transcript");
+    throw new ScribeError("ElevenLabs answered without a transcript", "other");
   }
   return body.text.trim();
 }

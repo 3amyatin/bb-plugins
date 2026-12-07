@@ -258,6 +258,17 @@ describe("pausing after quota or outage", () => {
     assert.equal(await kind(400, { detail: "bad audio" }), "other");
   });
 
+  it("does not count a recording refused before sending", async () => {
+    const big = new File([new Uint8Array(MAX_AUDIO_BYTES + 1)], "", { type: "audio/webm" });
+    let kind = "none";
+    try {
+      await transcribeWithScribe(big, OPTIONS, new AbortController().signal, fakeFetch(200, { text: "x" }));
+    } catch (error) {
+      kind = failureKind(error, false);
+    }
+    assert.equal(kind, "other");
+  });
+
   it("counts network errors as outages, but not a cancel by the caller", () => {
     assert.equal(failureKind(new TypeError("fetch failed"), false), "outage");
     assert.equal(failureKind(new Error("aborted"), true), "other");
