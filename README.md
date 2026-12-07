@@ -22,11 +22,13 @@ the `bb` CLI), ask it:
 input to Scribe, and checking the result. The agent never sees your API key:
 you paste it into bb's settings yourself.
 
-**By hand:** install from a release tag, so that an update is a deliberate choice:
+**By hand:** install from release tags; bb offers updates within the range
+(`bb plugin outdated`, `bb plugin update <id>`) but never applies them by
+itself:
 
 ```sh
-bb plugin install git:github.com/3amyatin/bb-plugins@v0.1.0 --plugin elevenlabs-scribe
-bb plugin install git:github.com/3amyatin/bb-plugins@v0.1.0 --plugin elevenlabs-read-aloud
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-scribe
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-read-aloud
 ```
 
 Then use Scribe for voice input:

@@ -10,8 +10,9 @@ check fails.
 - **Never ask for, read, print, or store the ElevenLabs API key.** The user
   enters it in bb's settings themselves (step 4). Do not put it in a command,
   a file, an environment variable, or a message.
-- Install from a **release tag** (`@v0.1.0` below, or the newest tag listed
-  at <https://github.com/3amyatin/bb-plugins/tags>), never from `main`.
+- Install from **release tags** with the version range `@^0.1.0` below, never
+  from `main`. bb then offers updates within that range but never applies
+  them by itself.
 - Install only the plugins the user asked for. If they did not say, ask:
   voice input (`elevenlabs-scribe`), reading replies aloud
   (`elevenlabs-read-aloud`), or both.
@@ -35,8 +36,8 @@ before going on.
 ## 2. Install
 
 ```sh
-bb plugin install git:github.com/3amyatin/bb-plugins@v0.1.0 --plugin elevenlabs-scribe --yes
-bb plugin install git:github.com/3amyatin/bb-plugins@v0.1.0 --plugin elevenlabs-read-aloud --yes
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-scribe --yes
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-read-aloud --yes
 ```
 
 Check: `bb plugin list` shows each installed plugin as running, or as waiting
@@ -94,9 +95,11 @@ page; `bb plugin config <id>` lists them. Useful ones:
 ## Updating and removing
 
 ```sh
-bb plugin install git:github.com/3amyatin/bb-plugins@<new tag> --plugin <id> --yes
-bb plugin remove <id>
+bb plugin outdated
+bb plugin update <id> --yes
 ```
 
-Read the release notes of the new tag before updating, and tell the user what
-changes.
+Tell the user what the new release changes before updating (release notes at
+<https://github.com/3amyatin/bb-plugins/releases>). Updates keep settings and
+the key. `bb plugin remove <id>` uninstalls a plugin and deletes its settings,
+including the key; ask before running it.

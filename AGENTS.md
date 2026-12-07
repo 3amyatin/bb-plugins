@@ -12,5 +12,7 @@
   addresses and models, no redirects, timeouts, size and type checks,
   spending limits, no key in messages or logs. A change that weakens one
   needs the owner's agreement.
-- Release: bump `version` in the changed plugin's `package.json`, update the
-  tag in README.md and INSTALL.md, then tag `vX.Y.Z` on `main`.
+- Release: bump `version` in the changed plugin's `package.json`, tag
+  `vX.Y.Z` on `main` and write release notes. Users install with the range
+  `^0.1.0`; a breaking change needs a new major (or minor, below 1.0) and new
+  install lines in README.md and INSTALL.md.
