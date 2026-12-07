@@ -20,6 +20,12 @@ bb settings ai-services show --json
 Check: the `voice` selection names plugin `elevenlabs-scribe`, service
 `scribe`. Tell the user if this replaces another voice service.
 
+Ask the user whether another voice service should take over when the
+ElevenLabs credits run out or ElevenLabs is down. If yes, set voice to
+automatic instead (`bb settings ai-services set voice automatic`) and tell
+them the order: bb cloud first if it is on, then plugins by id (see
+[README.md](README.md#fallback-to-another-voice-service)).
+
 ## 4. Ask the user for the key
 
 Never ask for, read or store the key. Tell the user, in your own words:

@@ -13,6 +13,10 @@
 // Settings are checked against the lists below before use, recordings over
 // MAX_AUDIO_BYTES are refused, and requests to ElevenLabs time out.
 //
+// When the key's credits run out or ElevenLabs is down, the service reports
+// itself not ready for a while (see Pause), so that bb's automatic voice
+// selection goes straight to the next service, such as Codex.
+//
 // Only types are imported, so the plugin has no dependencies to install.
 import type {
   BbPluginApi,
@@ -41,6 +45,58 @@ export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 /** A request to ElevenLabs that takes longer is aborted. */
 export const REQUEST_TIMEOUT_MS = 120_000;
 const MAX_DETAIL_CHARS = 300;
+/** How long the service stays paused after the credits ran out. */
+export const QUOTA_PAUSE_MS = 15 * 60_000;
+/** How long the service stays paused after ElevenLabs failed to answer. */
+export const OUTAGE_PAUSE_MS = 2 * 60_000;
+
+/** Why a request failed, as far as pausing the service goes. */
+export type FailureKind = "quota" | "outage" | "other";
+
+/** An error from ElevenLabs, with what it means for the next requests. */
+export class ScribeError extends Error {
+  kind: FailureKind;
+  constructor(message: string, kind: FailureKind) {
+    super(message);
+    this.name = "ScribeError";
+    this.kind = kind;
+  }
+}
+
+/** How a failed request counts: quota, outage, or a problem of this request. */
+export function failureKind(error: unknown, callerAborted: boolean): FailureKind {
+  if (error instanceof ScribeError) return error.kind;
+  if (callerAborted) return "other";
+  // Network errors and our own timeout: ElevenLabs is unreachable.
+  return "outage";
+}
+
+/**
+ * Marks the service not ready for a while after the credits ran out or
+ * ElevenLabs was unreachable, so bb's automatic selection skips it.
+ */
+export class Pause {
+  until = 0;
+  reason = "";
+  now: () => number;
+  constructor(now: () => number = Date.now) {
+    this.now = now;
+  }
+  record(kind: FailureKind, message: string): void {
+    if (kind === "other") return;
+    const ms = kind === "quota" ? QUOTA_PAUSE_MS : OUTAGE_PAUSE_MS;
+    this.until = Math.max(this.until, this.now() + ms);
+    this.reason = message;
+  }
+  clear(): void {
+    this.until = 0;
+    this.reason = "";
+  }
+  /** The reason while paused, else null. */
+  active(): string | null {
+    return this.now() < this.until ? this.reason : null;
+  }
+}
 
 /** The value if the list has it, else the fallback. */
 function oneOf<T extends string>(value: unknown, list: readonly T[], fallback: T): T {
@@ -82,9 +138,10 @@ function fileNameFor(audio: File): string {
   return "voice-input.webm";
 }
 
-/** The message of an error reply, without echoing anything we sent. */
-async function errorMessage(response: Response): Promise<string> {
+/** The error of a failed reply, without echoing anything we sent. */
+async function replyError(response: Response): Promise<ScribeError> {
   let detail = "";
+  let status = "";
   try {
     const body: unknown = await response.json();
     if (body && typeof body === "object" && "detail" in body) {
@@ -102,19 +159,37 @@ async function errorMessage(response: Response): Promise<string> {
       } else if (value && typeof value === "object") {
         const v = value as { message?: unknown; status?: unknown };
         detail = String(v.message ?? v.status ?? "");
+        if (typeof v.status === "string") status = v.status;
       }
     }
   } catch {
     // Not JSON: keep the status line only.
   }
   if (detail.length > MAX_DETAIL_CHARS) detail = `${detail.slice(0, MAX_DETAIL_CHARS)}…`;
+  const quota =
+    status === "quota_exceeded" ||
+    response.status === 402 ||
+    /quota|credits/i.test(detail);
+  if (quota) {
+    return new ScribeError(
+      `The ElevenLabs credits of the key are used up (${response.status})${detail ? `: ${detail}` : ""}`,
+      "quota",
+    );
+  }
   if (response.status === 401) {
-    return "ElevenLabs refused the API key (401). Check the key of the ElevenLabs Scribe plugin.";
+    return new ScribeError(
+      "ElevenLabs refused the API key (401). Check the key of the ElevenLabs Scribe plugin.",
+      "other",
+    );
   }
+  const suffix = detail ? `: ${detail}` : "";
   if (response.status === 429) {
-    return `ElevenLabs is busy or the quota is used up (429)${detail ? `: ${detail}` : ""}`;
+    return new ScribeError(`ElevenLabs is busy (429)${suffix}`, "outage");
   }
-  return `ElevenLabs answered ${response.status}${detail ? `: ${detail}` : ""}`;
+  return new ScribeError(
+    `ElevenLabs answered ${response.status}${suffix}`,
+    response.status >= 500 ? "outage" : "other",
+  );
 }
 
 export async function transcribeWithScribe(
@@ -124,8 +199,9 @@ export async function transcribeWithScribe(
   fetchImpl: typeof fetch = fetch,
 ): Promise<string> {
   if (audio.size > MAX_AUDIO_BYTES) {
-    throw new Error(
+    throw new ScribeError(
       `The recording is too large (${Math.ceil(audio.size / 1024 / 1024)} MB, at most ${MAX_AUDIO_BYTES / 1024 / 1024} MB)`,
+      "other",
     );
   }
   const form = new FormData();
@@ -146,11 +222,11 @@ export async function transcribeWithScribe(
     redirect: "error",
   });
   if (!response.ok) {
-    throw new Error(await errorMessage(response));
+    throw await replyError(response);
   }
   const body = (await response.json()) as { text?: unknown };
   if (typeof body.text !== "string") {
-    throw new Error("ElevenLabs answered without a transcript");
+    throw new ScribeError("ElevenLabs answered without a transcript", "other");
   }
   return body.text.trim();
 }
@@ -228,6 +304,8 @@ export default async function plugin(bb: BbPluginApi) {
     };
   }
 
+  const pause = new Pause();
+
   bb.experimental_aiServices.register({
     id: SERVICE_ID,
     displayName: "ElevenLabs Scribe",
@@ -240,15 +318,29 @@ export default async function plugin(bb: BbPluginApi) {
           `No ElevenLabs API key: set it in the plugin settings or as ${API_KEY_ENV}`,
         );
       }
-      return transcribeWithScribe(audio, options, signal);
+      try {
+        const text = await transcribeWithScribe(audio, options, signal);
+        pause.clear();
+        return text;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        pause.record(failureKind(error, signal.aborted), message);
+        throw error;
+      }
     },
     async status(): Promise<PluginAiServiceStatus> {
-      return (await currentOptions()) === null
-        ? {
-            ready: false,
-            message: `Add an ElevenLabs API key in the plugin settings or as ${API_KEY_ENV}`,
-          }
-        : { ready: true };
+      if ((await currentOptions()) === null) {
+        return {
+          ready: false,
+          message: `Add an ElevenLabs API key in the plugin settings or as ${API_KEY_ENV}`,
+        };
+      }
+      const paused = pause.active();
+      if (paused !== null) {
+        const at = new Date(pause.until).toISOString().slice(11, 16);
+        return { ready: false, message: `Paused until ${at} UTC: ${paused}` };
+      }
+      return { ready: true };
     },
   });
 }
