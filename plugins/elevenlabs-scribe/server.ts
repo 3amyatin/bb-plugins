@@ -169,7 +169,7 @@ async function replyError(response: Response): Promise<ScribeError> {
   const quota =
     status === "quota_exceeded" ||
     response.status === 402 ||
-    /quota|credits/i.test(detail);
+    ([401, 429].includes(response.status) && /quota|credits/i.test(detail));
   if (quota) {
     return new ScribeError(
       `The ElevenLabs credits of the key are used up (${response.status})${detail ? `: ${detail}` : ""}`,

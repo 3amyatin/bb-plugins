@@ -256,6 +256,8 @@ describe("pausing after quota or outage", () => {
     assert.equal(await kind(503, { detail: "down" }), "outage");
     assert.equal(await kind(429, { detail: "too many requests" }), "outage");
     assert.equal(await kind(400, { detail: "bad audio" }), "other");
+    assert.equal(await kind(400, { detail: "not enough credits for this model" }), "other");
+    assert.equal(await kind(429, { detail: "quota exceeded" }), "quota");
   });
 
   it("does not count a recording refused before sending", async () => {
