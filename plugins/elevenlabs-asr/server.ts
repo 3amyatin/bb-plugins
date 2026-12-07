@@ -1,4 +1,4 @@
-// Voice input for bb through ElevenLabs Scribe.
+// Voice input for bb through ElevenLabs Scribe speech to text.
 //
 // bb records the composer microphone in the browser (WebM/Opus in Chrome,
 // MP4/AAC in Safari and the iOS app), sends the recording to its server and
@@ -178,7 +178,7 @@ async function replyError(response: Response): Promise<ScribeError> {
   }
   if (response.status === 401) {
     return new ScribeError(
-      "ElevenLabs refused the API key (401). Check the key of the ElevenLabs Scribe plugin.",
+      "ElevenLabs refused the API key (401). Check the key of the ElevenLabs ASR plugin.",
       "other",
     );
   }
@@ -308,7 +308,7 @@ export default async function plugin(bb: BbPluginApi) {
 
   bb.experimental_aiServices.register({
     id: SERVICE_ID,
-    displayName: "ElevenLabs Scribe",
+    displayName: "ElevenLabs ASR",
     async transcribe(audio, { signal }) {
       // bb's hint is the prompt text before the cursor, not a list of
       // terms, so it is not sent: keyterms come from the setting only.

@@ -1,24 +1,24 @@
 {
-  "name": "bb-plugin-elevenlabs-scribe",
-  "version": "0.1.1",
+  "name": "bb-plugin-elevenlabs-tts",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Voice input for bb through ElevenLabs Scribe.",
+  "description": "Reads bb messages aloud through ElevenLabs text to speech.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/3amyatin/bb-plugins.git",
-    "directory": "plugins/elevenlabs-scribe"
+    "directory": "plugins/elevenlabs-tts"
   },
   "engines": {
     "bb": ">=0.51.0",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "ElevenLabs Scribe",
-    "description": "Transcribes the composer microphone with ElevenLabs Scribe: strong on Russian, German and mixed speech.",
+    "name": "ElevenLabs TTS",
+    "description": "Adds Read aloud to assistant messages and selected text: ElevenLabs speech in Russian, German and English.",
     "branding": {
-      "icon": "Mic"
+      "icon": "Play"
     },
     "server": "./server.ts",
     "app": "./app.tsx"

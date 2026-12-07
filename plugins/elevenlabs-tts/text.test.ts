@@ -1,4 +1,4 @@
-// Run: node --test plugins/elevenlabs-read-aloud/*.test.ts (Node 22.18+).
+// Run: node --test plugins/elevenlabs-tts/*.test.ts (Node 22.18+).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { speakableText, splitIntoChunks } from "./text.ts";

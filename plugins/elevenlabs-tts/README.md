@@ -1,4 +1,4 @@
-# ElevenLabs Read Aloud
+# ElevenLabs TTS
 
 **Read aloud** for bb: an action on every assistant message (and on text
 selected in one) that speaks it with [ElevenLabs text to speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech),
@@ -6,14 +6,14 @@ in the browser and in the iOS app. It reads the words only (code blocks, link
 targets and Markdown are left out), at most 8,000 characters a click, and
 starts playing after the first short piece. A second click stops it.
 
-- Id: `elevenlabs-read-aloud` · tag prefix `elevenlabs-read-aloud/`
+- Id: `elevenlabs-tts` · tag prefix `elevenlabs-tts/`
 - Needs: bb 0.51.0+, an ElevenLabs API key with **Text to Speech** access
 - Costs: `eleven_multilingual_v2` 1 credit per character, `eleven_flash_v2_5` half
 
 ## Install
 
 ```sh
-bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-read-aloud --tag-prefix elevenlabs-read-aloud/
+bb plugin install git:github.com/3amyatin/bb-plugins@^0.1.0 --plugin elevenlabs-tts --tag-prefix elevenlabs-tts/
 ```
 
 ## Setup
@@ -38,7 +38,7 @@ for every plugin.
 ## Security
 
 - The key is used only on the server. The frontend posts text to the plugin's
-  route `/api/v1/plugins/elevenlabs-read-aloud/http/speak`, which bb serves
+  route `/api/v1/plugins/elevenlabs-tts/http/speak`, which bb serves
   only to signed-in users, and gets MP3 back.
 - Spending is bounded: 2,500 characters a request, 2 requests at once, and
   `hourlyCharacterLimit` characters an hour.

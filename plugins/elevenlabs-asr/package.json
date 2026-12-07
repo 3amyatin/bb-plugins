@@ -1,24 +1,24 @@
 {
-  "name": "bb-plugin-elevenlabs-read-aloud",
+  "name": "bb-plugin-elevenlabs-asr",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reads bb messages aloud through ElevenLabs text to speech.",
+  "description": "Voice input for bb through ElevenLabs Scribe speech to text.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/3amyatin/bb-plugins.git",
-    "directory": "plugins/elevenlabs-read-aloud"
+    "directory": "plugins/elevenlabs-asr"
   },
   "engines": {
     "bb": ">=0.51.0",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "ElevenLabs Read Aloud",
-    "description": "Adds Read aloud to assistant messages and selected text: ElevenLabs speech in Russian, German and English.",
+    "name": "ElevenLabs ASR",
+    "description": "Transcribes the composer microphone with ElevenLabs Scribe: strong on Russian, German and mixed speech.",
     "branding": {
-      "icon": "Play"
+      "icon": "Mic"
     },
     "server": "./server.ts",
     "app": "./app.tsx"
